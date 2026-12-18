@@ -1,0 +1,26 @@
+{
+  "rules": {
+    ".read": false,
+    ".write": false,
+    "students": {
+      "$id": {
+        ".read": "auth != null && (auth.token.email == 'admin@mostafa-yousef.com' || data.child('uid').val() == auth.uid)",
+        ".write": "auth != null && auth.token.email == 'admin@mostafa-yousef.com'"
+      }
+    },
+    "attendanceSessions": {
+      "$date": {
+        ".read": "auth != null && auth.token.email == 'admin@mostafa-yousef.com'",
+        ".write": "auth != null && auth.token.email == 'admin@mostafa-yousef.com'"
+      }
+    },
+    "attendance": {
+      "$date": {
+        "$id": {
+          ".read": "auth != null && (auth.token.email == 'admin@mostafa-yousef.com' || root.child('students').child($id).child('uid').val() == auth.uid)",
+          ".write": "auth != null && auth.token.email == 'admin@mostafa-yousef.com'"
+        }
+      }
+    }
+  }
+}
