@@ -1,382 +1,97 @@
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
-<meta charset="utf-8">
-<title>ModSmith</title>
-<meta name="claude:search" content="ModSmith: استوديو عربي لصناعة وتعديل مودات ماين كرافت (Bedrock Add-on وDatapack وFabric). اكتب فكرتك أو أرفق ملف mcaddon وzip وjson لتحصل على حزمة جاهزة مع فحص JSON وترقيم النسخة. واجهة داكنة AMOLED بتصميم تطبيق جوال.">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700&family=JetBrains+Mono&display=swap" rel="stylesheet">
-<script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
-<style>
-:root{box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);color-scheme:dark;--bg:#000;--sf:#1b1b1d;--bl:#3B6BFF;--lb:#9CC0FF;--bd:rgba(255,255,255,.1);--tx:#f2f2f4;--mu:#9a9aa3}
-*,*:before,*:after{box-sizing:inherit}
-html,body{height:100%;margin:0;background:var(--bg);color:var(--tx);font-family:Cairo,system-ui,sans-serif;overflow:hidden}
-button,textarea,input{font:inherit;color:inherit}
-button{background:none;border:0;cursor:pointer}
-#app{height:100%;display:flex;flex-direction:column;max-width:720px;margin:auto;position:relative}
-header{display:flex;align-items:center;justify-content:space-between;padding:8px 10px;border-bottom:1px solid var(--bd)}
-.ib{width:44px;height:44px;border-radius:50%;background:var(--sf);font-size:20px;display:grid;place-items:center}
-#badge{min-height:44px;padding:0 16px;border-radius:22px;background:rgba(59,107,255,.15);color:var(--lb);border:1px solid rgba(156,192,255,.3);font-weight:600;font-size:14px}
-#chat{flex:1;overflow-y:auto;overflow-x:hidden;padding:14px 12px;display:flex;flex-direction:column;gap:12px}
-.qa{display:flex;flex-direction:column;gap:10px;margin:auto 0}
-.qa h2{text-align:center;margin:0 0 6px;font-size:22px}
-.qa p{text-align:center;color:var(--mu);margin:0 0 8px;font-size:14px}
-.qb{min-height:52px;background:var(--sf);border:1px solid var(--bd);border-radius:18px;padding:0 16px;text-align:right;font-weight:600}
-.m{max-width:88%;padding:10px 14px;border-radius:18px;line-height:1.7;font-size:15px;overflow-wrap:anywhere;white-space:pre-wrap}
-.m.u{align-self:flex-start;background:var(--bl);border-bottom-right-radius:6px}
-.m.b{align-self:flex-end;background:var(--sf);border:1px solid var(--bd);border-bottom-left-radius:6px;width:88%}
-.ed{display:block;margin-top:4px;font-size:12px;color:#dbe6ff;min-height:32px;padding:0}
-.th{align-self:flex-end;display:flex;gap:5px;padding:14px}
-.th i{width:8px;height:8px;border-radius:50%;background:var(--lb);animation:p 1s infinite}
-.th i:nth-child(2){animation-delay:.2s}.th i:nth-child(3){animation-delay:.4s}
-@keyframes p{50%{opacity:.2;transform:scale(.7)}}
-.card{display:flex;align-items:center;gap:12px;margin-top:10px;width:100%;min-height:64px;background:#0c0c0e;border:1px solid var(--bd);border-radius:16px;padding:10px 14px;text-align:right}
-.card .fi{font-size:26px}.card .nm{flex:1;min-width:0;direction:ltr;text-align:left;font-family:'JetBrains Mono',monospace;font-size:14px;overflow:hidden;text-overflow:ellipsis}
-.card .ty{font-size:11px;color:var(--lb);display:block;font-family:Cairo}
-.card .sh{width:44px;height:44px;border-radius:50%;background:var(--bl);display:grid;place-items:center;font-size:18px}
-#comp{padding:8px 10px 10px;border-top:1px solid var(--bd)}
-#chip{display:none;align-items:center;gap:8px;background:var(--sf);border-radius:12px;padding:4px 12px;margin-bottom:8px;font-size:13px}
-#chip span{flex:1;direction:ltr;text-align:left;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-family:'JetBrains Mono',monospace}
-#chip button{min-width:44px;min-height:36px;color:var(--lb)}
-.row{display:flex;gap:8px;align-items:flex-end}
-#inp{flex:1;min-height:44px;max-height:140px;resize:none;background:var(--sf);border:1px solid var(--bd);border-radius:22px;padding:10px 16px;line-height:1.5;outline:none}
-#send{background:var(--bl)}
-#ov{position:fixed;inset:0;background:rgba(0,0,0,.6);display:none;z-index:20}
-#dr{position:fixed;top:0;bottom:0;right:0;width:min(86vw,340px);background:#0a0a0b;border-left:1px solid var(--bd);transform:translateX(100%);transition:transform .25s;z-index:21;display:flex;flex-direction:column;padding:calc(12px + env(safe-area-inset-top,0px)) 12px calc(12px + env(safe-area-inset-bottom,0px));gap:10px;overflow-y:auto}
-#dr.o{transform:none}
-#srch{min-height:44px;background:var(--sf);border:1px solid var(--bd);border-radius:14px;padding:0 14px;outline:none}
-.sec{display:flex;justify-content:space-between;align-items:center;color:var(--mu);font-size:13px;margin-top:6px}
-.sec button{color:var(--lb);min-height:36px;padding:0 8px;font-size:13px}
-.it{width:100%;min-height:44px;text-align:right;background:var(--sf);border-radius:12px;padding:6px 12px;margin-bottom:6px;font-size:14px;display:block}
-.it small{color:var(--mu);display:block;direction:ltr;text-align:right;font-family:'JetBrains Mono',monospace;font-size:11px}
-.wide{background:var(--bl);border-radius:14px;min-height:44px;font-weight:600}
-.md{position:fixed;inset:0;z-index:30;display:none;align-items:center;justify-content:center;background:rgba(0,0,0,.7);padding:16px}
-.md>div{background:var(--sf);border:1px solid var(--bd);border-radius:22px;padding:16px;width:100%;max-width:520px;max-height:84%;display:flex;flex-direction:column;gap:10px}
-.md textarea{min-height:110px;background:#000;border:1px solid var(--bd);border-radius:14px;padding:10px;outline:none}
-.md pre{margin:0;direction:ltr;text-align:left;background:#000;border-radius:12px;padding:10px;overflow:auto;font:12px/1.5 'JetBrains Mono',monospace;max-height:40vh;white-space:pre}
-.chips{display:flex;flex-wrap:wrap;gap:6px;overflow-y:auto;max-height:24vh}
-.chips button{direction:ltr;min-height:36px;padding:0 10px;border-radius:10px;background:#000;border:1px solid var(--bd);font:12px 'JetBrains Mono',monospace}
-.chips button.a{border-color:var(--bl);color:var(--lb)}
-.br{display:flex;gap:8px}.br button{flex:1;min-height:44px;border-radius:14px;background:#2a2a2d}.br .p{background:var(--bl)}
-#toast{position:fixed;left:50%;bottom:calc(90px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);background:#2a2a2d;border:1px solid var(--bd);padding:10px 18px;border-radius:20px;font-size:14px;opacity:0;pointer-events:none;transition:opacity .2s;z-index:40;max-width:90vw}
-#toast.s{opacity:1}
-
-:root{--bl:#4C7DFF;--bl2:#7B5CFF;--sf:#141418;--sf2:#1c1c22;--bd:rgba(255,255,255,.09)}
-body{background:radial-gradient(900px 420px at 85% -10%,rgba(76,125,255,.2),transparent 60%),radial-gradient(700px 420px at 0% 110%,rgba(123,92,255,.15),transparent 60%),#000}
-header{background:rgba(10,10,14,.72);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px)}
-.ib{background:var(--sf2);border:1px solid var(--bd);transition:transform .15s}.ib:active,.qb:active,.br button:active{transform:scale(.94)}
-#badge{background:linear-gradient(135deg,rgba(76,125,255,.22),rgba(123,92,255,.22));border-color:rgba(156,192,255,.35)}
-#badge:after{content:' ▾';font-size:11px}
-#chat{padding:16px 14px;gap:14px;scroll-behavior:smooth}
-.m{animation:in .28s ease;font-size:15.5px}@keyframes in{from{opacity:0;transform:translateY(10px)}}
-.m.u{background:linear-gradient(135deg,var(--bl),var(--bl2));box-shadow:0 8px 24px rgba(76,125,255,.28)}
-.m.b{background:var(--sf);width:auto;max-width:92%}
-.m.b:before{content:'⚒ ModSmith';display:block;font-size:11px;color:var(--lb);font-weight:700;margin-bottom:3px}
-.m.b.pl,.m.b.rs{width:92%}.m.b.pl{white-space:normal;max-width:100%}
-.logo{width:76px;height:76px;margin:0 auto 6px;border-radius:24px;display:grid;place-items:center;font-size:38px;background:linear-gradient(135deg,var(--bl),var(--bl2));box-shadow:0 10px 40px rgba(76,125,255,.45)}
-.qa h2{font-size:28px;letter-spacing:.5px}
-.steps{display:flex;gap:6px;justify-content:center;flex-wrap:wrap;margin-bottom:10px}.steps span{font-size:12px;padding:6px 12px;border-radius:20px;background:var(--sf2);border:1px solid var(--bd);color:var(--lb)}
-.qb{background:var(--sf);transition:border-color .2s}.qb:hover{border-color:var(--bl)}
-.pc{margin-top:8px;background:#0c0c10;border:1px solid rgba(76,125,255,.35);border-radius:18px;padding:14px;box-shadow:0 0 30px rgba(76,125,255,.08)}
-.pc h3{margin:0 0 4px;font-size:17px}.pc p{margin:0 0 10px;color:var(--mu);font-size:14px;line-height:1.7}
-.pc ol{margin:0;padding:0;list-style:none;counter-reset:s;display:flex;flex-direction:column;gap:8px}
-.pc li{counter-increment:s;position:relative;padding:8px 44px 8px 10px;background:var(--sf);border-radius:12px;display:flex;flex-direction:column;gap:2px;font-size:14px}
-.pc li:before{content:counter(s);position:absolute;right:10px;top:10px;width:24px;height:24px;border-radius:50%;background:linear-gradient(135deg,var(--bl),var(--bl2));display:grid;place-items:center;font-size:12px;font-weight:700}
-.pc li span{color:var(--mu);font-size:13px;line-height:1.6}
-.pc details{margin-top:10px;font-size:13px;color:var(--mu)}.pc summary{min-height:36px;display:flex;align-items:center;cursor:pointer}
-.fl{direction:ltr;text-align:left;font:11.5px/1.7 'JetBrains Mono',monospace;color:#c9d6ff;overflow-x:auto;white-space:pre}
-.pc .q{margin:12px 0 8px;font-weight:700;color:var(--lb)}
-.pc .ok{color:#6ee7a0;font-size:13px;min-height:36px;display:flex;align-items:center}
-.pc .br button{font-weight:700}
-.br .p{background:linear-gradient(135deg,var(--bl),var(--bl2))}
-#send{background:linear-gradient(135deg,var(--bl),var(--bl2));box-shadow:0 4px 18px rgba(76,125,255,.45)}
-#comp{background:rgba(10,10,14,.8);backdrop-filter:blur(14px)}
-#inp:focus{border-color:var(--bl);box-shadow:0 0 0 3px rgba(76,125,255,.2)}
-.card{background:linear-gradient(135deg,#0d1226,#0a0a10);border-color:rgba(76,125,255,.4)}
-.card .sh{background:linear-gradient(135deg,var(--bl),var(--bl2))}
-.th small{color:var(--mu);margin-right:6px;font-size:12px}.th{align-items:center}
-.mo{display:flex;gap:12px;align-items:center;width:100%;min-height:64px;text-align:right;background:#0c0c10;border:1px solid var(--bd);border-radius:16px;padding:8px 12px}
-.mo.a{border-color:var(--bl);background:rgba(76,125,255,.12)}.mo>span{font-size:26px}.mo small{display:block;color:var(--mu);font-size:12px}
-.it{background:var(--sf);border:1px solid var(--bd)}
-@media(max-width:600px){.md{align-items:flex-end;padding:0}.md>div{border-radius:24px 24px 0 0;max-width:none;padding-bottom:calc(16px + env(safe-area-inset-bottom,0px))}}
-@media(max-width:360px){.m{font-size:14.5px}.m.b,.m.u{max-width:96%}.qa h2{font-size:24px}}
-@media(min-width:900px){body{padding-right:340px}#dr{transform:none!important}#menu{display:none}#ov{display:none!important}#app{max-width:860px}.m{font-size:16px}}
-@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
-
-.i{width:20px;height:20px;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;vertical-align:-4px;flex:none}
-.ib .i{width:21px;height:21px;vertical-align:middle}#send .i{transform:scaleX(-1)}
-i[data-ic]{display:inline-flex;font-style:normal}
-.logo .i{width:40px;height:40px;stroke:#fff}.card .fi .i{width:30px;height:30px;color:var(--lb)}.card .sh .i{width:20px;height:20px;color:#fff}
-.mo>span .i{width:28px;height:28px;color:var(--lb)}
-.qb{display:flex;align-items:center;gap:10px}.qb .i{color:var(--lb)}
-.br button{display:flex;align-items:center;justify-content:center;gap:6px}.br button:disabled{opacity:.4}
-.m.b:before{content:'◆ ModSmith'}
-.qb2{background:var(--sf);border-radius:14px;padding:10px;margin-bottom:10px}
-.qq{display:flex;gap:8px;align-items:flex-start;font-weight:700;font-size:14.5px;line-height:1.6;margin-bottom:8px}
-.qn{flex:none;width:22px;height:22px;border-radius:50%;background:linear-gradient(135deg,var(--bl),var(--bl2));display:grid;place-items:center;font-size:12px}
-.chs{display:flex;flex-wrap:wrap;gap:8px}
-.ch{min-height:44px;padding:0 14px;border-radius:22px;background:#0c0c10;border:1px solid var(--bd);font-size:14px;display:inline-flex;align-items:center;gap:6px;transition:.15s}
-.ch.on{background:rgba(76,125,255,.22);border-color:var(--bl);box-shadow:0 0 0 2px rgba(76,125,255,.2)}.ch.cu{border-style:dashed;color:var(--lb)}
-.ci{width:100%;min-height:44px;margin-top:8px;background:#000;border:1px solid var(--bl);border-radius:12px;padding:0 12px;outline:none}
-.dtop{display:flex;align-items:center;justify-content:space-between;gap:8px}.dtop b{font-size:18px;display:flex;gap:8px;align-items:center}
-.sec span{display:flex;align-items:center;gap:6px}
-.seg{display:flex;background:#000;border-radius:14px;padding:4px;gap:4px}.seg button{flex:1;min-height:40px;border-radius:10px;font-size:14px}.seg button.a{background:linear-gradient(135deg,var(--bl),var(--bl2));font-weight:700}
-.fs{display:flex;flex-direction:column;gap:6px}.fl2{font-size:13px;color:var(--mu);display:flex;gap:6px;align-items:center}
-.fi2{min-height:44px;background:#000;border:1px solid var(--bd);border-radius:12px;padding:0 12px;outline:none;direction:ltr;text-align:left;width:100%}
-.hint{font-size:12px;color:var(--mu);line-height:1.7}
-.md .dg{background:rgba(255,80,80,.14);color:#ff9a9a}.md>div{overflow-y:auto}
-</style>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>صفحة التحية</title>
+    <style>
+        body {
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+            margin: 0;
+            background-color: #f0f9f0; /* خلفية خضراء فاتحة مريحة */
+            font-family: Arial, sans-serif;
+        }
+        button {
+            background-color: #2ecc71;
+            color: white;
+            border: none;
+            padding: 15px 40px;
+            font-size: 22px;
+            border-radius: 10px;
+            cursor: pointer;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+            transition: background-color 0.3s, transform 0.1s;
+        }
+        button:hover {
+            background-color: #27ae60;
+        }
+        button:active {
+            transform: scale(0.95);
+        }
+        #status {
+            margin-top: 15px;
+            font-size: 16px;
+            color: #2c3e50;
+        }
+    </style>
 </head>
 <body>
-<div id="app">
-<header>
- <button class="ib" id="menu" aria-label="القائمة"></button>
- <button id="badge"></button>
- <button class="ib" id="newc" aria-label="محادثة جديدة"></button>
-</header>
-<div id="chat"></div>
-<div id="comp">
- <div id="chip"><span></span><button id="rm" aria-label="حذف"></button></div>
- <div class="row">
-  <button class="ib" id="att" aria-label="إرفاق"></button>
-  <textarea id="inp" rows="1" placeholder="احكِ لي فكرتك…"></textarea>
-  <button class="ib" id="send" aria-label="إرسال"></button>
- </div>
- <input type="file" id="file" hidden accept=".mcaddon,.mcpack,.zip,.json,.js">
-</div>
-</div>
-<div id="ov"></div>
-<aside id="dr">
- <div class="dtop"><b><i data-ic="cube"></i> ModSmith</b><button class="ib" id="gear" aria-label="الإعدادات"></button></div>
- <input id="srch" placeholder="ابحث في المودات والمحادثات">
- <button class="wide" id="newc2"></button>
- <div class="sec"><span><i data-ic="box"></i> المودات التي عدّلتها (<b id="cnt">0</b>)</span><button id="clr"></button></div>
- <div id="mods"></div>
- <div class="sec"><span><i data-ic="chat"></i> سجل المحادثات</span></div>
- <div id="hist"></div>
-</aside>
-<div class="md" id="emd"><div><b>تعديل الرسالة</b><textarea id="etx"></textarea><div class="br"><button id="ec">إلغاء</button><button class="p" id="es">إعادة الإرسال</button></div></div></div>
-<div class="md" id="pmd"><div><b id="pt"></b><div class="chips" id="pc"></div><pre id="pp"></pre><div class="br"><button id="pcl">إغلاق</button><button class="p" id="pcp">نسخ</button></div></div></div>
-<div class="md" id="msd"><div><b>اختر نوع المود</b>
-<button class="mo" data-m="bedrock"><span data-ic="layers"></span><div><b>Bedrock Add-on</b><small>للجوال وويندوز: حزمة BP + RP بصيغة mcaddon</small></div></button>
-<button class="mo" data-m="datapack"><span data-ic="db"></span><div><b>Datapack</b><small>Java: وصفات وغنائم ودوال بدون برمجة جافا</small></div></button>
-<button class="mo" data-m="fabric"><span data-ic="code"></span><div><b>Fabric Mod</b><small>Java: مود برمجي بكود جافا وfabric.mod.json</small></div></button>
-</div></div>
-<div class="md" id="stm"><div><b class="dtop" style="justify-content:flex-start"><i data-ic="sliders"></i> الإعدادات</b>
-<div class="fs"><div class="fl2"><i data-ic="bolt"></i> مزوّد الذكاء الاصطناعي</div><div class="seg" id="prov"><button data-v="claude">Claude (مدمج)</button><button data-v="gemini">Gemini</button></div><div class="hint" id="phint"></div></div>
-<div class="fs" id="gbox"><div class="fl2"><i data-ic="key"></i> مفتاح Gemini API</div><input class="fi2" id="gkey" type="password" placeholder="AIza…" autocomplete="off">
-<div class="fl2">الموديل</div><select class="fi2" id="gmod"><option>gemini-2.5-flash</option><option>gemini-2.5-pro</option><option>gemini-2.0-flash</option></select>
-<button class="wide" id="gtest">اختبار الاتصال</button><div class="hint">المفتاح يُحفظ على جهازك فقط. من aistudio.google.com/apikey تحصل على مفتاح مجاني.</div></div>
-<div class="fs"><div class="fl2"><i data-ic="trash"></i> البيانات</div><button class="mo dg" id="wipe" style="min-height:48px;justify-content:center">حذف كل المحادثات والمودات</button></div>
-<div class="br"><button class="p" id="stx">تم</button></div></div></div>
-<div id="toast"></div>
-<script>
-const $=s=>document.querySelector(s),MODES={bedrock:'Bedrock Add-on',datapack:'Datapack',fabric:'Fabric Mod'},KEYS=Object.keys(MODES);
-let S={mode:'bedrock',chats:[],cur:null,mods:[]},att=null,eIdx=-1,pf=null;
-try{const r=localStorage.getItem('modsmith');if(r)Object.assign(S,JSON.parse(r))}catch(e){}
-const save=()=>{try{localStorage.setItem('modsmith',JSON.stringify(S))}catch(e){}};
-const uid=()=>crypto.randomUUID?crypto.randomUUID():'xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx'.replace(/[xy]/g,c=>{const r=Math.random()*16|0;return(c=='x'?r:r&3|8).toString(16)});
-const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
-function toast(t){const e=$('#toast');e.textContent=t;e.classList.add('s');clearTimeout(toast.t);toast.t=setTimeout(()=>e.classList.remove('s'),2200)}
-function chat(){let c=S.chats.find(x=>x.id==S.cur);if(!c){c={id:uid(),title:'محادثة جديدة',msgs:[]};S.chats.unshift(c);S.cur=c.id}return c}
-function newChat(){S.cur=null;att=null;chip();draw();closeDr()}
-function chip(){$('#chip').style.display=att?'flex':'none';if(att)$('#chip span').textContent=att.name}
-function draw(){
- $('#badge').innerHTML=ic(MI[S.mode])+' '+MODES[S.mode];
- const c=S.chats.find(x=>x.id==S.cur),el=$('#chat');
- if(!c||!c.msgs.length){el.innerHTML='<div class="qa"><div class="logo">'+ic('cube')+'</div><h2>ModSmith</h2><p>احكِ لي فكرتك ونناقشها سوا، ثم أعرض عليك خطة بالتفصيل، وأبني المود بعد موافقتك</p><div class="steps"><span>١ ناقِش</span><span>٢ وافق على الخطة</span><span>٣ حمّل المود</span></div><button class="qb" data-q="n">'+ic('plus')+' اصنع مود جديد</button><button class="qb" data-q="l">'+ic('box')+' جدول غنائم وحش</button><button class="qb" data-q="f">'+ic('clip')+' عدّل ملف JSON أو mcaddon</button></div>';drawDr();return}
- const nb=el.scrollHeight-el.scrollTop-el.clientHeight<220,st0=el.scrollTop;el.innerHTML=c.msgs.map((m,i)=>{
-  if(m.r==='u')return `<div class="m u">${esc(m.t)}${m.f?`<br><small dir="ltr">${ic('clip')} ${esc(m.f)}</small>`:''}<button class="ed" data-e="${i}">${ic('pen')} تعديل</button></div>`;
-  if(m.r==='p')return planHtml(m,i);if(m.r==='q')return qHtml(m,i);const md=m.mod?S.mods.find(x=>x.id==m.mod):null;
-  return `<div class="m b${md?' rs':''}">${esc(m.t)}${md?`<button class="card" data-d="${md.id}"><span class="fi">${ic('zip')}</span><span class="nm">${esc(md.name)}_v1.${md.ver}<span class="ty">${md.ext.toUpperCase()}</span></span><span class="sh">${ic('dl')}</span></button>`:''}</div>`}).join('')+(window.busy?'<div class="th"><i></i><i></i><i></i><small>بفكّر…</small></div>':'');
- el.scrollTop=nb?el.scrollHeight:st0;drawDr()}
-function drawDr(){
- const q=$('#srch').value.trim().toLowerCase();
- const ms=S.mods.filter(m=>!q||m.name.toLowerCase().includes(q)),cs=S.chats.filter(c=>!q||c.title.toLowerCase().includes(q));
- $('#cnt').textContent=S.mods.length;
- $('#mods').innerHTML=ms.map(m=>`<button class="it" data-p="${m.id}">${ic(MI[m.type])} ${esc(m.name)} <small>v1.${m.ver} · ${MODES[m.type]}</small></button>`).join('')||'<p style="color:var(--mu);font-size:13px">لا توجد مودات</p>';
- $('#hist').innerHTML=cs.map(c=>`<button class="it" data-c="${c.id}">${ic('chat')} ${esc(c.title)}</button>`).join('')||'<p style="color:var(--mu);font-size:13px">لا توجد محادثات</p>'}
-const openDr=()=>{$('#dr').classList.add('o');$('#ov').style.display='block'},closeDr=()=>{$('#dr').classList.remove('o');$('#ov').style.display='none'};
-function nameOf(t){const w=(t.match(/[A-Za-z][A-Za-z0-9]+/g)||[]).slice(0,3);return w.length?w.map(x=>x[0].toUpperCase()+x.slice(1)).join(''):'CustomMod'}
-function png(seed){const c=document.createElement('canvas');c.width=c.height=64;const x=c.getContext('2d');let h=0;for(const ch of seed)h=(h*31+ch.charCodeAt(0))>>>0;
- for(let i=0;i<8;i++)for(let j=0;j<8;j++){h=(h*1103515245+12345)>>>0;x.fillStyle=`hsl(${(h>>8)%360},60%,${30+(h>>4)%35}%)`;x.fillRect(i*8,j*8,8,8)}
- return c.toDataURL('image/png').split(',')[1]}
-const J=o=>JSON.stringify(o,null,2);
-function build(type,text,name){
- const id=name.toLowerCase(),ns='modsmith',F=[],a=(p,t)=>F.push({p,t}),v=[1,0,0];
- const loot=/غنائم|loot/i.test(text),rec=/وصف|craft|recipe/i.test(text),sw=/سيف|sword/i.test(text),pool={pools:[{rolls:{min:1,max:3},entries:[{type:'item',name:'minecraft:diamond',weight:1,functions:[{function:'set_count',count:{min:1,max:2}}]},{type:'item',name:'minecraft:iron_ingot',weight:5}]}]};
- if(type=='bedrock'){
-  const bp=uid(),rp=uid();
-  a('BP/manifest.json',J({format_version:2,header:{name:name+' BP',description:text.slice(0,80),uuid:bp,version:v,min_engine_version:[1,21,0]},modules:[{type:'data',uuid:uid(),version:v}],dependencies:[{uuid:rp,version:v}]}));
-  a('RP/manifest.json',J({format_version:2,header:{name:name+' RP',description:text.slice(0,80),uuid:rp,version:v,min_engine_version:[1,21,0]},modules:[{type:'resources',uuid:uid(),version:v}],dependencies:[{uuid:bp,version:v}]}));
-  a(`BP/items/${id}.json`,J({format_version:'1.21.0','minecraft:item':{description:{identifier:`${ns}:${id}`,menu_category:{category:'equipment'}},components:{'minecraft:icon':{textures:{default:id}},'minecraft:display_name':{value:name},'minecraft:max_stack_size':sw?1:64,...(sw?{'minecraft:damage':7}:{})}}}));
-  a('RP/textures/item_texture.json',J({resource_pack_name:name,texture_name:'atlas.items',texture_data:{[id]:{textures:'textures/items/'+id}}}));
-  F.push({p:`RP/textures/items/${id}.png`,b:png(name)});
-  if(loot)a('BP/loot_tables/entities/custom_mob.json',J(pool));
-  if(rec||sw)a(`BP/recipes/${id}.json`,J({format_version:'1.20.10','minecraft:recipe_shaped':{description:{identifier:`${ns}:${id}_recipe`},tags:['crafting_table'],pattern:['#','#','/'],key:{'#':{item:'minecraft:diamond'},'/':{item:'minecraft:stick'}},result:{item:`${ns}:${id}`}}}))}
- else if(type=='datapack'){
-  a('pack.mcmeta',J({pack:{pack_format:48,description:text.slice(0,80)||name}}));
-  a(`data/${ns}/recipe/${id}.json`,J({type:'minecraft:crafting_shaped',pattern:['#','#','/'],key:{'#':'minecraft:diamond','/':'minecraft:stick'},result:{id:'minecraft:diamond_sword',count:1}}));
-  if(loot)a(`data/${ns}/loot_table/custom_mob.json`,J({type:'minecraft:entity',...pool}));
-  a(`data/${ns}/function/load.mcfunction`,'say '+name+' loaded');
-  a('data/minecraft/tags/function/load.json',J({values:[ns+':load']}))}
- else{
-  a('fabric.mod.json',J({schemaVersion:1,id,version:'1.0.0',name,description:text.slice(0,80),environment:'*',entrypoints:{main:['com.modsmith.'+name]},depends:{fabricloader:'>=0.15',minecraft:'~1.21',java:'>=21','fabric-api':'*'}}));
-  a(`src/main/java/com/modsmith/${name}.java`,`package com.modsmith;\n\nimport net.fabricmc.api.ModInitializer;\n\npublic class ${name} implements ModInitializer {\n  @Override\n  public void onInitialize() {\n    System.out.println("${name} loaded");\n  }\n}\n`);
-  a('README.txt','Fabric: ضع المشروع في Gradle template ثم نفّذ ./gradlew build')}
- return F}
-let SUM='';
-async function cap(n){try{return typeof claude!='undefined'?await claude.use(n):null}catch(e){return null}}
-const okPath=p=>typeof p=='string'&&p&&!p.startsWith('/')&&!p.includes('..')&&p.length<200;
-const TY={bedrock:'Minecraft Bedrock Add-on. Put files under BP/ (behavior pack) and RP/ (resource pack). Do NOT output any manifest.json, item_texture.json, PNG or audio (the app generates them). Use namespace modsmith and format versions valid for Bedrock 1.21.',datapack:'Minecraft Java 1.21 datapack (pack_format 48). Use singular folder names (recipe, loot_table, function, advancement, tags/function). Namespace modsmith. Include pack.mcmeta.',fabric:'Fabric mod for Minecraft Java 1.21 (Java 21). Include fabric.mod.json, the main ModInitializer class under src/main/java, and any resources.'};
-function bman(name,text){const bp=uid(),rp=uid(),v=[1,0,0],d=text.slice(0,80);return[{p:'BP/manifest.json',t:J({format_version:2,header:{name:name+' BP',description:d,uuid:bp,version:v,min_engine_version:[1,21,0]},modules:[{type:'data',uuid:uid(),version:v}],dependencies:[{uuid:rp,version:v}]})},{p:'RP/manifest.json',t:J({format_version:2,header:{name:name+' RP',description:d,uuid:rp,version:v,min_engine_version:[1,21,0]},modules:[{type:'resources',uuid:uid(),version:v}],dependencies:[{uuid:bp,version:v}]})}]}
-async function aiBuild(type,text,name){
- try{
-  const r=await aiJson(`You are an expert Minecraft mod developer. Build a working mod from this request (Arabic): ${JSON.stringify(text)}\nTarget: ${TY[type]}\nMod name: ${name}${PLAN?'\nAPPROVED PLAN (implement every step exactly): '+JSON.stringify(PLAN):''}\nKeep it compact (max 12 files), valid JSON, no comments in JSON. Return ONLY JSON: {"summary":"1-2 short Arabic sentences describing what was built","items":["custom item ids without namespace, lowercase_snake, bedrock only"],"files":[{"path":"...","content":"full file text"}]}`);
-  if(!r||!Array.isArray(r.files)||!r.files.length)return null;
-  const F=[];
-  if(type=='bedrock'){F.push(...bman(name,text));
-   const ids=(r.items||[]).filter(i=>/^[a-z0-9_]+$/.test(i)).slice(0,6);
-   if(ids.length){const td={};ids.forEach(i=>{td[i]={textures:'textures/items/'+i};F.push({p:`RP/textures/items/${i}.png`,b:png(i)})});F.push({p:'RP/textures/item_texture.json',t:J({resource_pack_name:name,texture_name:'atlas.items',texture_data:td})})}}
-  r.files.slice(0,14).forEach(f=>{if(okPath(f.path)&&typeof f.content=='string'&&!(type=='bedrock'&&/(^|\/)(manifest|item_texture)\.json$/.test(f.path))&&!/\.(png|ogg|wav)$/i.test(f.path))F.push({p:f.path,t:f.content})});
-  if(type=='datapack'&&!F.some(f=>f.p=='pack.mcmeta'))F.push({p:'pack.mcmeta',t:J({pack:{pack_format:48,description:name}})});
-  SUM=r.summary||'';return F}catch(e){return null}}
-async function aiEdit(text,F){let tot=0;const src=[];for(const f of F){if(f.t===undefined||!/\.(json|js|mcfunction|lang|mcmeta)$/i.test(f.p))continue;if(tot+f.t.length>40000)break;tot+=f.t.length;src.push({path:f.p,content:f.t})}
- try{const r=await aiJson(`You are an expert Minecraft mod developer. Apply this edit request (Arabic) to the mod files below: ${JSON.stringify(text)}${PLAN?'\nAPPROVED PLAN: '+JSON.stringify(PLAN):''}\nKeep every file valid. Return ONLY JSON: {"summary":"1-2 short Arabic sentences on what changed","files":[{"path":"...","content":"full new text"}]} containing only changed or new files, with full contents. Do not output binary files.\nFILES:\n${JSON.stringify(src)}`);
-  if(!r||!Array.isArray(r.files))return false;
-  r.files.slice(0,20).forEach(n=>{if(!okPath(n.path)||typeof n.content!='string')return;const e=F.find(f=>f.p==n.path);if(e){e.t=n.content;delete e.b}else F.push({p:n.path,t:n.content})});
-  SUM=r.summary||'تم تطبيق التعديل';return true}catch(e){return false}}
-const ICO={menu:'<path d="M4 6h16M4 12h16M4 18h16"/>',plus:'<path d="M12 5v14M5 12h14"/>',pen:'<path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"/>',send:'<path d="m22 2-7 20-4-9-9-4Z"/><path d="M22 2 11 13"/>',dl:'<path d="M12 3v12m0 0 4-4m-4 4-4-4"/><path d="M4 17v3h16v-3"/>',zip:'<path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8Z"/><path d="M14 3v5h5M10 12h2m-2 3h2m-2 3h2"/>',sliders:'<path d="M4 6h10M18 6h2M4 12h2M10 12h10M4 18h12M20 18h0"/><circle cx="16" cy="6" r="2"/><circle cx="8" cy="12" r="2"/><circle cx="18" cy="18" r="2"/>',check:'<path d="m5 12 5 5L20 7"/>',x:'<path d="M6 6l12 12M18 6 6 18"/>',cube:'<path d="M21 8 12 3 3 8v8l9 5 9-5Z"/><path d="m3 8 9 5 9-5M12 13v8"/>',clip:'<path d="m21 11-9 9a5 5 0 0 1-7-7l9-9a3.5 3.5 0 0 1 5 5l-9 9a2 2 0 0 1-3-3l8-8"/>',trash:'<path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3"/>',bolt:'<path d="M13 2 4 14h7l-1 8 9-12h-7Z"/>',chat:'<path d="M21 12a8 8 0 0 1-12 7l-5 1 1.5-4A8 8 0 1 1 21 12Z"/>',layers:'<path d="m12 3 9 5-9 5-9-5Z"/><path d="m3 13 9 5 9-5"/>',db:'<ellipse cx="12" cy="5" rx="8" ry="3"/><path d="M4 5v14c0 1.7 3.6 3 8 3s8-1.3 8-3V5M4 12c0 1.7 3.6 3 8 3s8-1.3 8-3"/>',code:'<path d="m16 18 6-6-6-6M8 6l-6 6 6 6"/>',key:'<circle cx="8" cy="15" r="4"/><path d="m11 12 9-9M16 7l3 3"/>',box:'<path d="M3 7l9-4 9 4v10l-9 4-9-4Z"/><path d="M3 7l9 4 9-4M12 11v10"/>'};
-const ic=n=>`<svg class="i" viewBox="0 0 24 24" aria-hidden="true">${ICO[n]||''}</svg>`,MI={bedrock:'layers',datapack:'db',fabric:'code'};
-S.set=Object.assign({provider:'claude',key:'',model:'gemini-2.5-flash'},S.set);
-async function gem(input){const k=S.set.key.trim();if(!k){toast('أضف مفتاح Gemini في الإعدادات');return null}
- const ms=typeof input=='string'?[{role:'user',content:input}]:input;
- try{const r=await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(S.set.model)}:generateContent`,{method:'POST',headers:{'Content-Type':'application/json','x-goog-api-key':k},body:JSON.stringify({contents:ms.map(m=>({role:m.role=='assistant'?'model':'user',parts:[{text:m.content}]})),generationConfig:{responseMimeType:'application/json',temperature:.7}})});
-  const d=await r.json();if(!r.ok)throw new Error(d.error&&d.error.message||r.status);
-  return JSON.parse(d.candidates[0].content.parts.map(p=>p.text||'').join('').replace(/```json|```/g,'').trim())}
- catch(e){const m=String(e.message||e);toast(/fetch|network|load failed|blocked/i.test(m)?'Gemini محجوب داخل claude.ai، افتح النسخة المستقلة':'خطأ Gemini: '+m.slice(0,70));return null}}
-async function aiJson(input){if(S.set.provider=='gemini')return gem(input);const s=await cap('sample');if(!s)return null;return s.json(input,{cache:false})}
-const allAns=m=>m.qs.every((q,qi)=>{const x=(m.sel||{})[qi];return x&&(x.k=='o'||(x.k=='c'&&(x.c||'').trim()))});
-function qHtml(m,i){m.sel=m.sel||{};const dn=!!m.st;
- const bl=m.qs.map((q,qi)=>{const x=m.sel[qi]||{},d=dn?' disabled':'';
-  const o=(q.options||[]).slice(0,5).map((t,oi)=>`<button class="ch${x.k=='o'&&x.i===oi?' on':''}" data-qo="${i}:${qi}:${oi}"${d}>${esc(t)}</button>`).join('');
-  return `<div class="qb2"><div class="qq"><span class="qn">${qi+1}</span>${esc(q.q)}</div><div class="chs">${o}<button class="ch cu${x.k=='c'?' on':''}" data-qc="${i}:${qi}"${d}>${ic('pen')} مخصص</button></div>${x.k=='c'&&!dn?`<input class="ci" data-ci="${i}:${qi}" placeholder="اكتب اختيارك هنا…" value="${esc(x.c||'')}">`:''}</div>`}).join('');
- return `<div class="m b pl">${esc(m.t||'')}<div class="pc">${bl}${dn?`<div class="ok">${ic('check')} ${m.st=='a'?'تم إرسال الإجابات':'حلّ محلها سؤال أحدث'}</div>`:`<div class="br"><button class="p" data-qs="${i}"${allAns(m)?'':' disabled'}>${ic('send')} إرسال الإجابات</button><button data-qk="${i}">${ic('bolt')} اختر أنت</button></div>`}</div></div>`}
-function answerQ(i,auto){const c=chat(),m=c.msgs[i];if(!m||m.st)return;m.st='a';
- talk(auto?'اختر أنت أنسب الخيارات وكمّل.':m.qs.map((q,qi)=>{const x=m.sel[qi];return q.q+' → '+(x.k=='o'?q.options[x.i]:x.c)}).join('\n'),null)}
-let PLAN=null;const PEND={};
-function planHtml(m,i){const p=m.plan,fs=(p.files||[]).map(x=>typeof x=='string'?x:(x.path||''));
- const act=m.st?`<div class="ok">${m.st=='a'?ic('check')+' تمت الموافقة، وجرى البناء':'حلّت محلها خطة أحدث'}</div>`:'<div class="br"><button class="p" data-ap="'+i+'">'+ic('check')+' موافق، ابنِ المود</button><button data-rv="'+i+'">'+ic('pen')+' عدّل</button></div>';
- return `<div class="m b pl">${m.t?esc(m.t):''}<div class="pc"><h3>${esc(p.title||'الخطة')}</h3><p>${esc(p.summary||'')}</p><ol>${(p.steps||[]).map(x=>`<li><b>${esc(x.t||'')}</b><span>${esc(x.d||'')}</span></li>`).join('')}</ol>${fs.length?`<details><summary>الملفات المتوقعة (${fs.length})</summary><div class="fl">${fs.map(esc).join('\n')}</div></details>`:''}<div class="q">${esc(p.question||'هل توافق على هذه الخطة؟')}</div>${act}</div></div>`}
-function toMsgs(c,ctx){
- const SYS=`You are ModSmith, a friendly Arabic-speaking (simple Egyptian-flavored Arabic is fine) Minecraft mod design partner inside a mobile app. Current mode: ${MODES[S.mode]} (${TY[S.mode]}).${ctx}
-PHASE = DISCUSSION. Do NOT build files. Rules: if the idea is vague, ask up to 4 MULTIPLE-CHOICE questions (each with 3-5 short Arabic options; the app adds a custom option itself) instead of free-text questions, and give no plan yet. Prefer questions that decide real design choices (damage, rarity, recipe, behavior). Once clear enough, propose a detailed plan: concrete steps saying exactly what will be created (item names, damage/values, recipe, loot, behaviors) and a files list as "path - purpose". If the user asks to change the plan, return a revised FULL plan. If they just chat, answer shortly. Return ONLY JSON: {"reply":"short Arabic message","questions":null or [{"q":"Arabic question","options":["..",".."]}],"plan":null or {"title":"Arabic title","name":"EnglishPascalCaseModName","summary":"1-2 Arabic sentences","steps":[{"t":"short Arabic step title","d":"Arabic detail of exactly what will be made"}],"files":["path - purpose"],"question":"Arabic approval question"}}`;
- const a=[];c.msgs.forEach(m=>{const r=m.r=='u'?'user':'assistant';let t=m.r=='u'?m.t:m.r=='p'?(m.t+'\nPLAN: '+JSON.stringify(m.plan)):m.r=='q'?(m.t+'\nQUESTIONS: '+JSON.stringify(m.qs)):(m.mod?'(تم بناء المود)':m.t);
-  if(a.length&&a[a.length-1].role==r)a[a.length-1].content+='\n'+t;else a.push({role:r,content:t})});
- a[0].content=SYS+'\n\nCONVERSATION:\n'+a[0].content;return a}
-function localPlan(text){const name=nameOf(text),F=build(S.mode,text,name);
- return{reply:'الذكاء الاصطناعي غير متاح الآن، فجهّزت خطة من القوالب الجاهزة. راجعها وقل لي رأيك.',plan:{title:name,name,summary:text.slice(0,120),steps:[{t:'إنشاء الهيكل',d:'ملفات '+MODES[S.mode]+' الأساسية بمعرّفات UUID مترابطة'},{t:'المحتوى',d:(/غنائم|loot/i.test(text)?'جدول غنائم، ':'')+(/وصف|recipe/i.test(text)?'وصفة صناعة، ':'')+(/سيف|sword/i.test(text)?'سيف بضرر 7، ':'')+'وعنصر مخصص بتكستر 64×64'},{t:'الفحص والتجميع',d:'فحص JSON وترقيم v1.0 وتجهيز ملف التحميل'}],files:F.map(f=>f.p),question:'هل أبدأ البناء؟'}}}
-async function talk(text,file){
- const c=chat();if(!c.msgs.length)c.title=(text||file.name).slice(0,34);
- if(file)PEND[c.id]=file;
- c.msgs.push({r:'u',t:text||'(ملف مرفق)',f:file&&file.name});window.busy=1;draw();save();
- let ctx='';const pf=PEND[c.id];
- if(pf){try{const F=await readAtt(pf);ctx=`\nThe user attached "${pf.name}" to EDIT. Its files: ${F.slice(0,40).map(f=>f.p).join(', ')}.`}catch(e){}}
- let out=null;try{out=await aiJson(toMsgs(c,ctx))}catch(e){if(e&&e.code=='not_granted')toast('فعّل إذن الذكاء الاصطناعي للمناقشة')}
- if(!out||typeof out.reply!='string')out=localPlan(text||pf&&pf.name||'mod');
- window.busy=0;
- const sup=()=>c.msgs.forEach(m=>{if((m.r=='p'||m.r=='q')&&!m.st)m.st='s'});
- if(out.plan&&Array.isArray(out.plan.steps)&&out.plan.steps.length){sup();c.msgs.push({r:'p',t:out.reply,plan:out.plan})}
- else if(Array.isArray(out.questions)&&out.questions.length){sup();c.msgs.push({r:'q',t:out.reply,qs:out.questions.slice(0,4).filter(q=>q&&q.q&&Array.isArray(q.options)&&q.options.length)})}
- else c.msgs.push({r:'b',t:out.reply});
- save();draw()}
-function approve(i){const c=chat(),m=c.msgs[i];if(!m||m.st)return;m.st='a';PLAN=m.plan;
- run(c.msgs.filter(x=>x.r=='u').map(x=>x.t).join('\n'),PEND[c.id]||null,true)}
-async function readAtt(f){
- const ext=f.name.split('.').pop().toLowerCase(),F=[],bump=[];
- if(ext=='json'||ext=='js'){F.push({p:f.name,t:await f.text()});return F}
- const walk=async(z,pre)=>{for(const k of Object.keys(z.files)){const e=z.files[k];if(e.dir)continue;const p=pre+k;
-  if(/\.(mcpack|zip)$/i.test(k)){try{await walk(await JSZip.loadAsync(await e.async('arraybuffer')),p.replace(/\.(mcpack|zip)$/i,'')+'/');continue}catch(x){}}
-  if(/\.(json|js|lang|mcfunction|mcmeta|txt)$/i.test(k))F.push({p,t:await e.async('string')});else F.push({p,b:await e.async('base64')})}};
- await walk(await JSZip.loadAsync(await f.arrayBuffer()),'');return F}
-function fix(F,ver){let ok=0,bad=[];
- F.forEach(f=>{if(f.t!==undefined&&/\.json$/i.test(f.p)){try{let o=JSON.parse(f.t);ok++;
-  if(/manifest\.json$/i.test(f.p)&&o.header){const nv=[1,ver,0];o.header.version=nv;(o.modules||[]).forEach(m=>m.version=nv);f.t=J(o)}}catch(e){bad.push(f.p)}}});
- return{ok,bad}}
-async function run(text,file,skip){
- const c=chat();if(c.msgs.length==0)c.title=(text||file&&file.name||'محادثة').slice(0,34);
- if(!skip)c.msgs.push({r:'u',t:text||'(ملف مرفق)',f:file&&file.name});window.busy=1;draw();save();
- 
- let reply;SUM='';
- try{
-  let F,name,ext=S.mode=='bedrock'?'mcaddon':'zip',type=S.mode,note='';
-  if(file){F=await readAtt(file);name=file.name.replace(/\.[^.]+$/,'').replace(/_v\d+$/,'');ext=file.name.split('.').pop().toLowerCase();
-   if(/json|js/.test(ext))ext='zip';if(text)await aiEdit(text,F)}
-  else{name=(PLAN&&/^[A-Za-z][A-Za-z0-9]{2,}$/.test(PLAN.name||''))?PLAN.name:nameOf(text);F=await aiBuild(type,text,name)||build(type,text,name)}
-  const prev=S.mods.filter(m=>m.name==name&&m.type==type).map(m=>m.ver);const ver=prev.length?Math.max(...prev)+1:file?1:0;
-  const chk=fix(F,ver);
-  const mod={id:uid(),name,type,ext,ver,files:F};S.mods.unshift(mod);
-  const list=F.filter(f=>!/\.png$/.test(f.p)||true).slice(0,8).map(f=>'• '+f.p).join('\n')+(F.length>8?`\n• … و${F.length-8} ملفات أخرى`:'');
-  const nt=SUM?'⚡ '+SUM+'\n\n':(!file?'ℹ الذكاء الاصطناعي غير متاح الآن، استُخدمت القوالب الجاهزة.\n\n':'');
-  reply={r:'b',mod:mod.id,t:`${nt}تم تجهيز المود ✓\n${list}\n\n${chk.bad.length?'⚠ ملفات JSON بها أخطاء: '+chk.bad.join('، '):'✔ فحص JSON: '+chk.ok+' ملفات سليمة'}\nالنسخة الجديدة: v1.${ver}`}}
- catch(e){reply={r:'b',t:'تعذّرت قراءة الملف. تأكد أنه mcaddon أو zip أو json سليم.'}}
- window.busy=0;PLAN=null;c.msgs.push(reply);save();draw()}
-function send(){const t=$('#inp').value.trim();if(!t&&!att)return;const f=att;$('#inp').value='';$('#inp').style.height='auto';att=null;chip();$('#inp').placeholder='احكِ لي فكرتك…';talk(t,f)}
-async function zipBlob(m){const z=new JSZip();m.files.forEach(f=>f.b!==undefined?z.file(f.p,f.b,{base64:true}):z.file(f.p,f.t));return z.generateAsync({type:'blob'})}
-async function dl(id){const m=S.mods.find(x=>x.id==id);if(!m)return;toast('جارٍ تجميع الحزمة…');
- try{const fn=`${m.name}_v1.${m.ver}.${m.ext=='json'?'zip':m.ext}`,b=await zipBlob(m);
-  if(m.files.length==1&&!/zip|mc/.test(m.ext)){}
-  const f=new File([b],fn,{type:'application/zip'});
-  let shared=false;
-  if(navigator.canShare&&navigator.canShare({files:[f]})){try{await navigator.share({files:[f],title:m.name});toast('تمت المشاركة');shared=true}catch(e){if(e.name=='AbortError')return}}
-  if(!shared){const D=await cap('downloads');
-   if(D){const zn=fn.replace(/\.(mcaddon|mcpack)$/,'.zip');await D.save({filename:zn,data:b});toast(zn!=fn?'حُفظ كـ zip: غيّر الامتداد إلى .'+m.ext+' ثم افتحه بماين كرافت':'تم الحفظ')}
-   else{const u=URL.createObjectURL(b),a=document.createElement('a');a.href=u;a.download=fn;document.body.appendChild(a);a.click();a.remove();toast('بدأ التحميل: '+fn)}}}
- catch(e){if(e&&(e.code=='declined'||e.name=='AbortError'))return;toast('تعذّر الحفظ')}}
-function preview(id){const m=S.mods.find(x=>x.id==id);if(!m)return;closeDr();$('#pt').textContent=m.name+' v1.'+m.ver;
- const fl=m.files.filter(f=>f.t!==undefined);
- $('#pc').innerHTML=fl.map((f,i)=>`<button data-f="${i}">${esc(f.p)}</button>`).join('')||'<span style="color:var(--mu)">لا ملفات نصية</span>';
- const show=i=>{pf=fl[i];$('#pp').textContent=pf?pf.t:'';[...$('#pc').children].forEach((b,j)=>b.classList.toggle('a',j==i))};
- $('#pc').onclick=e=>{const b=e.target.closest('[data-f]');if(b)show(+b.dataset.f)};show(0);$('#pmd').style.display='flex'}
-$('#chat').onclick=e=>{
- const q=e.target.closest('[data-q]'),ed=e.target.closest('[data-e]'),d=e.target.closest('[data-d]'),ap=e.target.closest('[data-ap]'),rv=e.target.closest('[data-rv]');
- const qo=e.target.closest('[data-qo]'),qc=e.target.closest('[data-qc]'),qs=e.target.closest('[data-qs]'),qk=e.target.closest('[data-qk]');
- if(qo){const[a,b,k]=qo.dataset.qo.split(':').map(Number),m=chat().msgs[a];m.sel[b]={k:'o',i:k};save();return draw()}
- if(qc){const[a,b]=qc.dataset.qc.split(':').map(Number),m=chat().msgs[a];m.sel[b]={k:'c',c:(m.sel[b]&&m.sel[b].c)||''};save();draw();setTimeout(()=>{const x=document.querySelector(`[data-ci="${a}:${b}"]`);x&&x.focus()},40);return}
- if(qs)return answerQ(+qs.dataset.qs,false);if(qk)return answerQ(+qk.dataset.qk,true);
- if(ap)return approve(+ap.dataset.ap);
- if(rv){$('#inp').placeholder='اكتب التعديل المطلوب على الخطة…';$('#inp').focus();return toast('اكتب ما تريد تغييره في الخطة')}
- if(q){const k=q.dataset.q;if(k=='f')return $('#file').click();$('#inp').value=k=='n'?'اصنع مود سيف الماس اسمه DiamondBlade مع وصفة صناعة':'اصنع جدول غنائم لوحش يسقط الماس وحديد';$('#inp').focus()}
- if(ed){eIdx=+ed.dataset.e;const c=chat();$('#etx').value=c.msgs[eIdx].t;$('#emd').style.display='flex'}
- if(d)dl(d.dataset.d)};
-$('#es').onclick=()=>{const c=chat(),t=$('#etx').value.trim();if(!t)return;const f=c.msgs[eIdx].f;c.msgs.length=eIdx;$('#emd').style.display='none';toast('أُعيد التنفيذ');talk(t,null)};
-$('#ec').onclick=()=>$('#emd').style.display='none';
-$('#pcl').onclick=()=>$('#pmd').style.display='none';
-$('#pcp').onclick=async()=>{try{await navigator.clipboard.writeText($('#pp').textContent);toast('تم النسخ')}catch(e){const r=document.createRange();r.selectNodeContents($('#pp'));getSelection().removeAllRanges();getSelection().addRange(r);toast('حدّد النص وانسخه')}};
-const msh=()=>[...document.querySelectorAll('.mo')].forEach(b=>b.classList.toggle('a',b.dataset.m==S.mode));
-$('#badge').onclick=()=>{msh();$('#msd').style.display='flex'};
-$('#msd').onclick=e=>{const b=e.target.closest('[data-m]');if(b){S.mode=b.dataset.m;save();draw();toast('الوضع: '+MODES[S.mode])}if(b||e.target.id=='msd')$('#msd').style.display='none'};
-$('#menu').onclick=openDr;$('#ov').onclick=closeDr;$('#newc').onclick=newChat;$('#newc2').onclick=newChat;
-$('#att').onclick=()=>$('#file').click();
-$('#file').onchange=e=>{const f=e.target.files[0];if(f){att=f;chip();toast('تم إرفاق الملف')}e.target.value=''};
-$('#rm').onclick=()=>{att=null;chip()};
-$('#send').onclick=send;
-$('#inp').oninput=e=>{e.target.style.height='auto';e.target.style.height=Math.min(e.target.scrollHeight,140)+'px'};
-$('#srch').oninput=drawDr;
-$('#clr').onclick=()=>{S.mods=[];save();draw();toast('تم المسح')};
-$('#dr').onclick=e=>{const p=e.target.closest('[data-p]'),c=e.target.closest('[data-c]');if(p)preview(p.dataset.p);if(c){S.cur=c.dataset.c;draw();closeDr()}};
-$('#chat').addEventListener('input',e=>{const t=e.target.closest('[data-ci]');if(!t)return;const[a,b]=t.dataset.ci.split(':').map(Number),m=chat().msgs[a];m.sel[b].c=t.value;save();const bt=document.querySelector(`[data-qs="${a}"]`);if(bt)bt.disabled=!allAns(m)});
-function setSt(){const g=S.set.provider=='gemini';document.querySelectorAll('#prov button').forEach(b=>b.classList.toggle('a',b.dataset.v==S.set.provider));$('#gbox').style.display=g?'flex':'none';$('#phint').textContent=g?'يستخدم مفتاحك الخاص. ملاحظة: داخل claude.ai قد يحجب المتصفح الاتصال بـ Gemini، فاستخدم النسخة المستقلة.':'يعمل داخل التطبيق بدون أي مفتاح، وسيطلب موافقتك مرة واحدة.';$('#gkey').value=S.set.key;$('#gmod').value=S.set.model}
-$('#gear').onclick=()=>{closeDr();setSt();$('#wipe').textContent='حذف كل المحادثات والمودات';$('#stm').style.display='flex'};
-$('#stx').onclick=()=>$('#stm').style.display='none';
-$('#prov').onclick=e=>{const b=e.target.closest('[data-v]');if(b){S.set.provider=b.dataset.v;save();setSt()}};
-$('#gkey').oninput=e=>{S.set.key=e.target.value;save()};$('#gmod').onchange=e=>{S.set.model=e.target.value;save()};
-$('#gtest').onclick=async()=>{toast('جارٍ الاختبار…');const r=await gem('Return JSON {"ok":true}');if(r)toast('الاتصال بـ Gemini يعمل ✓')};
-$('#wipe').onclick=e=>{if(e.target.dataset.s){S.chats=[];S.mods=[];S.cur=null;save();$('#stm').style.display='none';draw();toast('تم الحذف');delete e.target.dataset.s}else{e.target.dataset.s=1;e.target.textContent='اضغط مرة أخرى للتأكيد'}};
-[['menu','menu'],['newc','pen'],['att','clip'],['send','send'],['rm','x'],['gear','sliders']].forEach(([i,n])=>$('#'+i).innerHTML=ic(n));
-$('#newc2').innerHTML=ic('plus')+' محادثة جديدة';$('#clr').innerHTML=ic('trash')+' مسح';
-document.querySelectorAll('[data-ic]').forEach(e=>e.innerHTML=ic(e.dataset.ic));
-draw();
-</script>
+
+    <button id="greetBtn" onclick="sendGreeting()">حيني</button>
+    <div id="status"></div>
+
+    <script>
+        async function sendGreeting() {
+            // 1. حط التوكن اللي خدته من @BotFather هنا
+            const botToken = "8471235916:AAGF8p06v3h8sGR1DLUqAzTNo1bADHWcJq4"; 
+            
+            // 2. حط الـ Chat ID بتاعك هنا (تقدر تجيبه من بوت @userinfobot)
+            const chatId = "7764580896"; 
+            
+            // نص الرسالة
+            const message = "أحد حياك بمرحبا";
+            
+            const statusDiv = document.getElementById("status");
+            const btn = document.getElementById("greetBtn");
+            
+            btn.disabled = true;
+            statusDiv.textContent = "جاري الإرسال...";
+
+            const url = `https://api.telegram.org/bot${botToken}/sendMessage`;
+
+            try {
+                const response = await fetch(url, {
+                    method: "POST",
+                    headers: {
+                        "Content-Type": "application/json"
+                    },
+                    body: JSON.stringify({
+                        chat_id: chatId,
+                        text: message
+                    })
+                });
+
+                const data = await response.json();
+
+                if (data.ok) {
+                    statusDiv.textContent = "✅ تم إرسال التحية بنجاح!";
+                    statusDiv.style.color = "#27ae60";
+                } else {
+                    statusDiv.textContent = "❌ خطأ: " + data.description;
+                    statusDiv.style.color = "#e74c3c";
+                }
+            } catch (error) {
+                statusDiv.textContent = "❌ حصل خطأ في الاتصال بالإنترنت.";
+                statusDiv.style.color = "#e74c3c";
+            } finally {
+                btn.disabled = false;
+            }
+        }
+    </script>
+
 </body>
 </html>
