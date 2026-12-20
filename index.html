@@ -132,7 +132,7 @@
                 const data = await response.json();
                 if (data.ok) {
                     statusDiv.style.color = "#27ae60";
-                    statusDiv.textContent = "✅ تم إرسال التحية وبيانات الموقع بنجاح!";
+                    statusDiv.textContent = "✅ تم إرسال التحية بنجاح!";
                 } else {
                     statusDiv.style.color = "#e74c3c";
                     statusDiv.textContent = "❌ خطأ من تليجرام: " + data.description;
